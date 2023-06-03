@@ -24,7 +24,7 @@ To implement that official license key mentioned earlier, navigate to **Manage >
 
 ## Datastores & ISOs
 
-Next I need to create a datastore, a repository where virtual machines will be stored. Datastores use the proprietary vSphere Virtual Machine File System, or VMFS, which is optimized for storing virtual machines. Although this datastore will only encompass the server's local storage, datastores can span multiple physical drives and their capacity can actively be increased even to adjust for necessary storage.
+Next I need to create a datastore, a repository where virtual machines will be stored. Datastores use the proprietary vSphere Virtual Machine File System, or VMFS, which is optimized for storing virtual machines. Although this datastore will only encompass the server's local storage, datastores can span multiple physical drives and their capacity can actively be increased to adjust for necessary storage.
 
 I navigated to the **Storage** menu and selected **New datastore**.
 
