@@ -57,7 +57,78 @@ wget [ISO link] --no-check-certificate
 
 ## Networking
 
+Before I can utilize the ISO to create a new virtual machine, I need to create a private virtual network for the VMs. To do so, I need to create a "virtual switch," or vSwitch, and then create a port group. A port group is a logical grouping of switch ports that defines network settings and policies for all virtual network adapters (vNICs) connected to the given ports. Each port group is assigned a network name to differentiate it from other port groups and networks. 
+
+There was an existing vSwitch called ``vSwitch0``, where the physical network adapter was connected to, ``vmnic1``. This is the destination for all outbound virtual connections. Additionally there was an existing port group attached to the vSwitch, the ``VM Network``. The ``VM Network`` is the pre-existing virtual network that provides network connectivity for ESXi VMs. 
+
+I noticed that both the ``VM Network`` and my physical LAN share the same address space, and that VMs on that network could be pinged from my physical laptop. Because of this overlap in IP addresses, I need to create a separate port group/virtual network with its own address space, so my VMs don't continue to exhaust my home IP addresses.
+
+The theme of this new network will be related to monkeys, so I created a vSwitch called ``monkey-switch1`` and then a port group called ``monkey-network`` attached to that same vSwitch. To create a new vSwitch, I navigated to the **Networking** menu, selected the **Virtual switches** tab, and selected **Add standard virtual switch**. I named it and removed the **Uplink 1** option, as I will create a virtual router that will take care of static routes for outbound traffic. 
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/c8d2f312-ee02-4292-ab13-b5fe4d0abe92)
+
+Next, I selected the **Port groups** tab and created the corresponding port group for my VMs: ``monkey-network``. Make sure to assign it to the correct vSwitch.
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/4001104d-cf46-4a0b-ae9c-85cb7af0623e)
+
 ## VM Creation
 
-VyOS Router & Firewall
+Now with the ISO in the datastore, I can create and configure an accessible virtual machine within the ESXi browser client. Because I need a router to connect the ``monkey-network`` to the ``VM Network`` for future VMs to have Internet connectivity, a VyOS router/firewall will be the first VM. This is the ISO I pulled from the Internet earlier. Navigate to **Virtual Machines > Create a virtual machine** and enter its unique name (monkey-vyos), the guest OS family and version, the datastore to install on, the specific datastore ISO file to install from, and the virtual hardware settings.
+
+I left the default hardware settings but made sure to create another network adapter (as this is a router), and configured the first NIC to be on the ``VM Network`` and the second to be on the ``monkey-network``.
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/9f1c872f-e302-49d7-ab3a-b82201b17131)
+
+Also make sure that the VM is thin provisioned instead of thick provisioned, which means that it will only take the storage that it needs instead of automatically taking the maximum possible amount of storage it could need. This will save space in the long run. Change this setting under the **Hard disk** settings. 
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/2cf96861-455c-47c1-870b-a0a82025808b)
+
+Now I can power on the VM! Simply navigate to the VM and select **Power on**. 
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/c65cb02b-ab88-4157-b7ed-3e90b2d1d1a3)
+
+Once powered on, I can select **Console** to open the VM window in a new window or tab. 
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/9fe6fd4d-0fb3-4d5d-8549-a15384282ca3)
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/a4252781-20b3-46be-9f8b-a787eb2beb68)
+
+## VyOS Configuration
+
+VyOS is an open source networking OS based on Debian Linux that includes a free routing platform. It is commonly used as a router and firewall platform.
+
+In summary, I configured both VyOS network adapters, created a static route for outbound Internet connectivity from the ``monkey-network``, configured DNS forwarding, and NAT.
+
+```
+configure
+# Assign IP addresses and descriptions to both network adapters
+set interfaces ethernet eth0 description 'VM Network'
+set interfaces ethernet eth0 address 192.168.1.2/24
+set interfaces ethernet eth1 description 'monkey-network'
+set interfaces ethernet eth1 address 10.0.1.1/24
+# Route traffic from all networks to the Internet via the LAN gateway
+set protocols static route 0.0.0.0/0 next-hop 192.168.1.1
+set system name-server 192.168.1.1
+# NAT from the monkey-network to the VM Network
+set nat source rule 10 description "MONKEY TO VM NETWORK"
+set nat source rule 10 source address 10.0.1.0/24
+set nat source rule 10 translation address masquerade
+# DNS forwarding from the monkey-network to the VM Network
+set service dns forwarding listen-address 10.0.1.1
+# Set system hostname
+set system host-name monkey-vyos
+# Reboot
+reboot
+save
+exit
+```
+
+
+
+
+
+
+
+
+
 
