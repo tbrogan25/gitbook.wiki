@@ -97,6 +97,12 @@ Once powered on, I can select **Console** to open the VM window in a new window 
 
 VyOS is an open source networking OS based on Debian Linux that includes a free routing platform. It is commonly used as a router and firewall platform.
 
+Once powered on, use the following command to begin the installation:
+
+``install image``
+
+Press **Enter** to select the default options, then when finished, ``reboot``.
+
 In summary, I configured both VyOS network adapters, created a static route for outbound Internet connectivity from the ``monkey-network``, configured DNS forwarding, and NAT.
 
 ```
@@ -119,11 +125,24 @@ set service dns forwarding listen-address 10.0.1.1
 set system host-name monkey-vyos
 # Reboot
 reboot
+commit
 save
 exit
 ```
 
+The VyOS router can now ping the Internet via IP address and DNS name.
 
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/3b87c46b-d0c8-44d0-bb7f-256765f23224)
+
+Create a snapshot at **Virtual Machines > Snapshots > Take snapshot**
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/6b042bee-f718-4a21-935b-c0363493f42c)
+
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/d076c1b4-3789-4b29-ad1a-877280c03b24)
+
+## Summary
+
+I successfully created and configured an ESXi server that is hosting a virtual router and virtual network, which is ready for the implementation of more virtual machines.
 
 
 
