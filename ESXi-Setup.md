@@ -40,7 +40,7 @@ Now the datastore needs to fulfill its purpose: store some ISOs. But first I nee
 
 ![image](https://github.com/tbrogan25/gitbook/assets/89802481/2079165c-d3b4-4807-af17-e292f96e4b76)
 
-I could then see the directory structure of the datastore I created.
+I could then see the directory structure of the datastore I created: ``/vmfs/volumes/[datastore-name]``.
 
 ![image](https://github.com/tbrogan25/gitbook/assets/89802481/b6662728-de0a-44f9-8fc3-4b17d9d112ef)
 
