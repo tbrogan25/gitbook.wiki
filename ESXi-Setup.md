@@ -144,6 +144,8 @@ Create a snapshot at **Virtual Machines > Snapshots > Take snapshot**
 
 I successfully created and configured an ESXi server that is now hosting a virtual router and an entire virtual network, which is ready for the implementation of more virtual machines. 
 
+![image](https://github.com/tbrogan25/gitbook/assets/89802481/aa84e7fb-ab7c-40e5-836b-2bb981d45277)
+
 
 
 
