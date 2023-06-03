@@ -142,7 +142,7 @@ Create a snapshot at **Virtual Machines > Snapshots > Take snapshot**
 
 ## Summary
 
-I successfully created and configured an ESXi server that is hosting a virtual router and virtual network, which is ready for the implementation of more virtual machines.
+I successfully created and configured an ESXi server that is now hosting a virtual router and an entire virtual network, which is ready for the implementation of more virtual machines. 
 
 
 
